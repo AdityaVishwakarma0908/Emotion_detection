@@ -1,0 +1,6 @@
+venv/
+Emotion/
+__pycache__/
+.env
+*.keras
+!deploy/model.keras

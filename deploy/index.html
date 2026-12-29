@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emotion check</title>
+<style>
+  :root { color-scheme: light dark; --bg:#eef3ff; --ink:#14213d; --accent:#3a56d4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121a2e; --ink:#eef3ff; --accent:#8ea2ff; } }
+  body { margin:0 auto; max-width:420px; padding:24px; background:var(--bg); color:var(--ink); font:18px/1.4 system-ui, sans-serif; }
+  label { display:block; margin:12px 0; padding:16px; text-align:center; border:2px solid var(--accent); border-radius:12px; font-weight:600; }
+  label.main { background:var(--accent); color:var(--bg); }
+  input { position:absolute; opacity:0; width:1px; height:1px; }
+  label:focus-within { outline:3px solid var(--ink); }
+  img { width:144px; height:144px; image-rendering:pixelated; border-radius:12px; }
+  h2 { font-size:40px; margin:12px 0; text-transform:capitalize; }
+  meter { width:100%; }
+</style>
+<h1>How do you look?</h1>
+<label class="main">Take a photo<input type="file" accept="image/*" capture="user"></label>
+<label>Choose a photo<input type="file" accept="image/*"></label>
+<div id="out" aria-live="polite"></div>
+<script>
+const out = document.getElementById("out");
+document.querySelectorAll("input").forEach(input => input.onchange = async () => {
+  if (!input.files[0]) return;
+  const body = new FormData();
+  body.append("file", input.files[0]);
+  input.value = "";
+  out.textContent = "Checking your photo…";
+  try {
+    const res = await fetch("/predict", { method: "POST", body });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail);
+    out.innerHTML = `<h2>${data.emotion}</h2>
+      <img src="${data.model_input}" alt="What the model saw">
+      <p>${data.face_found ? "This is the face the model saw." : "No face found, so the whole photo was used. Try facing the camera in good light."}</p>` +
+      Object.entries(data.scores).map(([name, p]) =>
+        `<div>${name}: ${(p * 100).toFixed(0)}%<meter value="${p}"></meter></div>`).join("");
+  } catch (err) {
+    out.textContent = "That didn’t work. Try another JPG or PNG photo.";
+  }
+});
+</script>
+</html>
