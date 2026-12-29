@@ -1,0 +1,8 @@
+tensorflow==2.21.0
+keras==3.15.0
+streamlit
+huggingface_hub
+pillow
+pillow-heif
+opencv-python-headless<5
+numpy
