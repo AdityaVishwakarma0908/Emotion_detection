@@ -5,4 +5,4 @@ huggingface_hub
 pillow
 pillow-heif
 opencv-python-headless<5
-numpy
+numpy==2.5.1
